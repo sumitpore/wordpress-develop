@@ -85,19 +85,24 @@ UploaderStatus = View.extend(/** @lends wp.media.view.UploaderStatus.prototype *
 
 	info: function() {
 		var queue = this.queue,
-			index = 0, active;
+			completed = 0, active;
 
 		if ( ! queue.length ) {
 			return;
 		}
 
-		active = this.queue.find( function( attachment, i ) {
-			index = i;
-			return attachment.get('uploading');
+		queue.each( function( attachment ) {
+			if ( ! attachment.get( 'uploading' ) ) {
+				completed++;
+			}
+		});
+
+		active = queue.find( function( attachment ) {
+			return attachment.get( 'uploading' );
 		});
 
 		if ( this.$index && this.$total && this.$filename ) {
-			this.$index.text( index + 1 );
+			this.$index.text( completed + 1 );
 			this.$total.text( queue.length );
 			this.$filename.html( active ? this.filename( active.get('filename') ) : '' );
 		}
